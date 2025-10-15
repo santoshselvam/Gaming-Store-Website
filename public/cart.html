@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cart - Game Store</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+        function back() {
+         window.open("file:///C:/Users/santo/OneDrive/Desktop/java%20lab/public/index.html","_self")
+        
+       }
+    </script>
+</head>
+<body>
+<button id="Back" onclick="back()">Back</button>
+  <h1>🛒 Your Cart</h1>
+  <div id="cart"></div>
+  <h3 id="total"></h3>
+
+  <h2>Checkout</h2>
+  <input id="name" placeholder="Your Name"  style="padding: 10px;"><br>
+  <input id="email" placeholder="Your Email" style="padding: 10px;"><br>
+  <button onclick="buyNow()" style="margin: 10px;">Buy Now</button>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const cartDiv = document.getElementById("cart");
+    const totalDiv = document.getElementById("total");
+
+    function showCart() {
+      cartDiv.innerHTML = "";
+      let total = 0;
+      cart.forEach((g, i) => {
+        total += g.price;
+        cartDiv.innerHTML += `<p>${g.title} - ₹${g.price} <button onclick="remove(${i})">Remove</button></p>`;
+      });
+      totalDiv.textContent = "Total: ₹" + total;
+    }
+
+    function remove(i) {
+      cart.splice(i, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      showCart();
+    }
+
+    async function buyNow() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      let total = document.getElementById("total").value;
+
+      const res = await fetch("http://localhost:5000/buy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, games: cart })
+      });
+
+      const data = await res.json();
+      alert(data.message + "\nPDF: " + data.pdfPath);
+      localStorage.removeItem("cart");
+    }
+
+    showCart();
+  </script>
+</body>
+</html>

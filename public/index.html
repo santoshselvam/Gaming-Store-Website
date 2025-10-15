@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Store</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+        function back() {
+         window.open("file:///C:/Users/santo/OneDrive/Desktop/java%20lab/Homepage.html","_self")
+        
+       }
+    </script>
+</head>
+<body>
+<button id="Back" onclick="back()">Back</button>
+  <h1>🎮 Game CD Store</h1>
+  <div id="game-list"></div>
+  <a href="cart.html" class="cart-link">🛒 Go to Cart</a>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    fetch("http://localhost:5000/games")
+      .then(res => res.json())
+      .then(games => {
+        const list = document.getElementById("game-list");
+        games.forEach(game => {
+          const div = document.createElement("div");
+          div.classList.add("game");
+          div.innerHTML = `
+            <img src="${game.image}" width="150">
+            <h3>${game.title}</h3>
+            <p>₹${game.price}</p>
+            <button onclick='addToCart(${JSON.stringify(game)})'>Add to Cart</button>
+          `;
+          list.appendChild(div);
+        });
+      });
+
+    function addToCart(game) {
+      cart.push(game);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert("Added to cart!");
+    }
+  </script>
+</body>
+</html>
